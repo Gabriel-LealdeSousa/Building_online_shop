@@ -1,45 +1,53 @@
+# Importa o módulo de modelos do Django, base para criar tabelas no banco de dados
 from django.db import models
 
 # Create your models here.
+# Define o modelo (tabela) de Categorias
 class Category(models.Model):
-    name = models.CharField(max_lenght=200)
-    slug = models.SlugField(max_lenght=200, unique=True)
+    name = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=200, unique=True)
 
-classe Meta:
-    ordering = ['name']
-    indexes = [
-        models.Index(fields=['name']),
-    ]
-    verbose_name = 'category'
-    verbose_name_plural = 'categories'
+    # Classe interna para configurações extras (metadados) do modelo Category
+    class Meta:
+        # Define a ordenação padrão das consultas em ordem alfabética pelo nome
+        ordering = ['name']
+        # Cria um índice no banco de dados para acelerar buscas e ordenações pelo campo 'name'
+        indexes = [
+            models.Index(fields=['name']),
+        ]
+        verbose_name = 'category'
+        verbose_name_plural = 'categories'
 
+    # Define como o objeto será exibido em texto (ex: no Django Admin ou no terminal)
     def __str__(self):
         return self.name
 
+# Define o modelo (tabela) de Produtos
 class Product(models.Model):
     category = models.ForeignKey(
-        category,
-        related_name='products',
-        on_delete=models.CASCADE
+        Category,                 # Modelo pai referenciado
+        related_name='products',  # Permite acessar os produtos a partir da categoria (ex: categoria.products.all())
+        on_delete=models.CASCADE  # Se a categoria for deletada, todos os produtos dela também serão removidos
     )
-    name = models.CharField(max_lenght=200)
-    slug = models.SlugField(max_lenght=200)
+    name = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=200)
     image = models.ImageField(
         upload_to='products/%y/%m/%d',
         blank=True
     )
-    description = models.TextField(blank=True)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    avaliable = models.BooleanField(default=True)
-    created = models.DateTimeField(auto_now_add=True)
-    updated = models.DateTimeField(auto_now=True)
+    description = models.TextField(blank=True) #Descrição produto
+    price = models.DecimalField(max_digits=10, decimal_places=2) #Preço do produto
+    available = models.BooleanField(default=True) #Está disponivel ?
+    created = models.DateTimeField(auto_now_add=True) #Criado
+    updated = models.DateTimeField(auto_now=True) #Implementado
 
-class Meta:
-    ordering = ['name']
-    indexes = [
-        models.Index(fields=['id', 'slug']),
-        models.Index(fields=['name']),
-        models.Index(fields=['-created']),
-    ]
-def __str__(self):
-    return self.name
+    class Meta:
+        ordering = ['name']
+        indexes = [
+            models.Index(fields=['id', 'slug']),
+            models.Index(fields=['name']),
+            models.Index(fields=['-created']),
+        ]
+    # Representação em texto do produto (exibe o nome do produto)
+    def __str__(self):
+        return self.name
