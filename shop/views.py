@@ -42,3 +42,10 @@ def product_detail(request, id, slug):
         'shop/product/detail.html',
         {'product': product}
     )
+
+def product_detail(request, id, slug):
+    # Busca o produto pelo ID e pelo slug (garantindo que esteja disponível)
+    product = get_object_or_404(Product, id=id, slug=slug, available=True)
+
+    # Renderiza o template de detalhes enviando o produto encontrado
+    return render(request, 'shop/product/detail.html', {'product': product})

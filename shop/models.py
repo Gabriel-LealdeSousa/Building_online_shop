@@ -1,5 +1,6 @@
 # Importa o módulo de modelos do Django, base para criar tabelas no banco de dados
 from django.db import models
+from django.urls import reverse
 
 # Create your models here.
 # Define o modelo (tabela) de Categorias
@@ -21,6 +22,9 @@ class Category(models.Model):
     # Define como o objeto será exibido em texto (ex: no Django Admin ou no terminal)
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return reverse('shop:product_list_by_category', args=[self.slug])
 
 # Define o modelo (tabela) de Produtos
 class Product(models.Model):
@@ -51,3 +55,8 @@ class Product(models.Model):
     # Representação em texto do produto (exibe o nome do produto)
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return reverse('shop:product_detail', args=[self.id, self.slug])
+
+    
