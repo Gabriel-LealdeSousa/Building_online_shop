@@ -2,62 +2,86 @@ from decimal import Decimal
 from django.conf import settings
 from shop.models import Product
 
+
 class Cart:
-    def __int__(self, request):
-        """Iniciando carrinho de compras"""
+    def __init__(self, request):
+        """Iniciando o carrinho de compras."""
         self.session = request.session
         cart = self.session.get(settings.CART_SESSION_ID)
 
         if not cart:
-            #Salva o carro vazio na seção
+            # Salva um carrinho vazio na sessão
             cart = self.session[settings.CART_SESSION_ID] = {}
         self.cart = cart
 
     def add(self, product, quantity=1, override_quantity=False):
         """
-        Add um produto ao carrinho e atualiza a quantidade
+        Adiciona um produto ao carrinho ou atualiza sua quantidade.
         """
         product_id = str(product.id)
 
-        if product_id not in self.cart: #Se o produto não esta em carrinho
-            self.cart[product_id] = { #Quant add 0 e preço normal sem acrescimo
+        if product_id not in self.cart:
+            self.cart[product_id] = {
                 'quantity': 0,
                 'price': str(product.price)
             }
 
-        if override_quantity: #Se add produto
+        if override_quantity:
             self.cart[product_id]['quantity'] = quantity
-
         else:
-            self.cart[product_id]['quantity'] += quantity #Add novo elemento no carrinho
+            self.cart[product_id]['quantity'] += quantity
+
+        self.save()
+
+    def save(self):
+        # Marca a sessão como "modificada" para garantir que seja salva
+        self.session.modified = True
+
+    def remove(self, product):
+        """
+        Remove um produto do carrinho.
+        """
+        product_id = str(product.id)
+
+        if product_id in self.cart:
+            del self.cart[product_id]
             self.save()
 
-
-        def save(self): #função que salva produtos no carrinho
-            #Salva a seção que add produtos no carrinho
-            self.session.modified = True
-
-
-        def remove(self, product):
-            """
-            Remove um produto do carrinho
-            """
-            product_id = str(product.id)
-
-            if product_id in self.cart:
-                del self.cart[product_id]
-                self.save()
-
-def __iter__(self):
-                """
-            Intera produtos no carrinho e busca produtos do banco de dados
-                """
-    products_ids = self.cart.keys()
-
-                    #Busca o objeto produto e add no carro
-        products = Product.objects.filter(id_in=products_ids)
+    def __iter__(self):
+        """
+        Itera pelos produtos no carrinho e busca os objetos no banco de dados.
+        """
+        product_ids = self.cart.keys()
+        # Busca os objetos Product e adiciona ao carrinho
+        products = Product.objects.filter(id__in=product_ids)
         cart = self.cart.copy()
 
-    for 
-        
+        for product in products:
+            cart[str(product.id)]['product'] = product
 
+        for item in cart.values():
+            item['price'] = Decimal(item['price'])
+            item['total_price'] = item['price'] * item['quantity']
+            yield item
+
+    def __len__(self):
+        """
+        Conta todos os item do carrinho
+        """
+        return sum(item['quantity'] for item in self.cart.values())
+
+
+    def get_total_price(self):
+        #Valor total do carrinho
+        return sum(
+                Decimal(item['price']) * item['quantity']
+                    for item in self.cart.values()
+                )
+
+    def clear(self):
+        #Remove a sessão carrinho
+
+        del self.session[settings.CART_SESSION_ID]
+        self.save()
+
+        
